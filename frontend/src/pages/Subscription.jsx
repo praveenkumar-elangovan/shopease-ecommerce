@@ -1,7 +1,7 @@
 import { useDispatch, useSelector } from "react-redux";
 import { Crown, Check } from "lucide-react";
 import { subscribePlan } from "../redux/subscriptionSlice";
-import "./Subscription.css";
+import "./subscription.css";
 
 const plans = [
   {
@@ -64,8 +64,8 @@ export default function Subscription() {
         {loading
           ? "Processing..."
           : isPremium
-          ? "Extend Plan"
-          : "Subscribe Now"}
+            ? "Extend Plan"
+            : "Subscribe Now"}
       </button>
     );
   };
