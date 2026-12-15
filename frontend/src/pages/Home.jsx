@@ -28,7 +28,7 @@ import { toggleFavorite } from "../redux/favoritesSlice";
 import Testimonials from "../components/Testimonials";
 
 import "./Home.css";
-import "./HomeSections.css";
+import "./Homesections.css";
 
 /* ---------- Config ---------- */
 
@@ -105,8 +105,8 @@ function ProductCard({ product, index = 0, onAdd }) {
 
   const discount = product.oldPrice
     ? Math.round(
-        ((product.oldPrice - product.price) / product.oldPrice) * 100
-      )
+      ((product.oldPrice - product.price) / product.oldPrice) * 100
+    )
     : 0;
 
   // tone is only for the background colour, so pick it from the position
