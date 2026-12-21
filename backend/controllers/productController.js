@@ -70,7 +70,10 @@ const createProduct = async (req, res) => {
 // UPDATE product
 const updateProduct = async (req, res) => {
   try {
-    const updated = await Product.findByIdAndUpdate(req.params.id, req.body, {
+    const data = { ...req.body };
+    if (req.file) data.image = `/uploads/${req.file.filename}`;
+
+    const updated = await Product.findByIdAndUpdate(req.params.id, data, {
       new: true,
       runValidators: true,
     });

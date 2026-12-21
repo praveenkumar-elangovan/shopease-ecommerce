@@ -124,11 +124,10 @@ const loginUser = async (req, res) => {
       {
         id: user._id.toString(),
         email: user.email,
+        role: user.role,
       },
       process.env.JWT_SECRET,
-      {
-        expiresIn: "1d",
-      }
+      { expiresIn: "1d" }
     );
 
     // Send login response
