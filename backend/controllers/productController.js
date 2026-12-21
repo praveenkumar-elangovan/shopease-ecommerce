@@ -41,17 +41,19 @@ const getProductById = async (req, res) => {
 
 // CREATE product
 const createProduct = async (req, res) => {
-  console.log("BODY:", req.body);
-  console.log("FILE:", req.file);
-
   try {
-    const { name, description, price, category, stock, oldPrice, rating } =
-      req.body;
+    const {
+      name, description, price, category, stock,
+      oldPrice, rating, isFeatured, isNewArrival,
+    } = req.body;
 
-    if (!req.file) {
-      return res.status(400).json({
-        message: "Image is required",
-      });
+    // uploaded file OR image link
+    const image = req.file
+      ? `/uploads/${req.file.filename}`
+      : req.body.image;
+
+    if (!image) {
+      return res.status(400).json({ message: "Image is required" });
     }
 
     const product = await Product.create({
@@ -60,60 +62,17 @@ const createProduct = async (req, res) => {
       price: Number(price),
       category,
       stock: Number(stock),
-      image: `/uploads/${req.file.filename}`,
+      image,
       oldPrice: Number(oldPrice) || 0,
       rating: Number(rating) || 0,
+      isFeatured,
+      isNewArrival,
     });
 
     res.status(201).json(product);
   } catch (error) {
     console.log("CREATE PRODUCT ERROR:", error);
-    res.status(400).json({
-      message: error.message,
-    });
-  }
-};
-
-// UPDATE product
-const updateProduct = async (req, res) => {
-  try {
-    const updated = await Product.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true,
-    });
-
-    if (!updated) {
-      return res.status(404).json({
-        message: "Product not found",
-      });
-    }
-
-    res.json(updated);
-  } catch (error) {
-    res.status(400).json({
-      message: error.message,
-    });
-  }
-};
-
-// DELETE product
-const deleteProduct = async (req, res) => {
-  try {
-    const product = await Product.findByIdAndDelete(req.params.id);
-
-    if (!product) {
-      return res.status(404).json({
-        message: "Product not found",
-      });
-    }
-
-    res.json({
-      message: "Product deleted",
-    });
-  } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
+    res.status(400).json({ message: error.message });
   }
 };
 

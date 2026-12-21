@@ -9,7 +9,7 @@ const productSchema = new mongoose.Schema(
     image: { type: String, required: true },
     stock: { type: Number, required: true },
 
-    // Home page-kku pudhusa serthadhu (ellame optional)
+
     oldPrice: { type: Number, default: 0 },
     rating: { type: Number, default: 0, min: 0, max: 5 },
     numReviews: { type: Number, default: 0 },
