@@ -5,9 +5,8 @@ const jwt = require("jsonwebtoken");
 // ==================== REGISTER USER ====================
 const registerUser = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, adminCode } = req.body;
 
-    // Validate required fields
     if (
       typeof name !== "string" ||
       typeof email !== "string" ||
@@ -21,28 +20,27 @@ const registerUser = async (req, res) => {
       });
     }
 
-    // Normalize email
+    // Admin code is checked only if it is sent
+    if (adminCode && adminCode !== process.env.ADMIN_SECRET) {
+      return res.status(403).json({ message: "Invalid admin code" });
+    }
+
     const normalizedEmail = email.trim().toLowerCase();
 
-    // Check if user already exists
-    const existingUser = await User.findOne({
-      email: normalizedEmail,
-    });
-
+    const existingUser = await User.findOne({ email: normalizedEmail });
     if (existingUser) {
       return res.status(409).json({
         message: "User already exists. Please login.",
       });
     }
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create user
     const user = await User.create({
       name: name.trim(),
       email: normalizedEmail,
       password: hashedPassword,
+      role: adminCode ? "admin" : "user",
     });
 
     return res.status(201).json({
@@ -51,12 +49,12 @@ const registerUser = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        role: user.role,
       },
     });
   } catch (error) {
     console.error("Registration error:", error.message);
 
-    // Handle duplicate email (if simultaneous requests occur)
     if (error.code === 11000) {
       return res.status(409).json({
         message: "User already exists. Please login.",
@@ -141,6 +139,7 @@ const loginUser = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        role: user.role,
       },
     });
   } catch (error) {
