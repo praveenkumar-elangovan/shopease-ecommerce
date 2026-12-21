@@ -32,7 +32,11 @@ import "./Homesections.css";
 
 /* ---------- Config ---------- */
 
-const API = "http://localhost:9000";
+const API = (import.meta.env.VITE_API_URL || "http://localhost:9000")
+  .replace(/\/api\/?$/, "")
+  .replace(/\/$/, "");
+
+const getImage = (img) => (img.startsWith("http") ? img : `${API}${img}`);
 
 /* ---------- Static data ---------- */
 
@@ -132,7 +136,7 @@ function ProductCard({ product, index = 0, onAdd }) {
         <Link to={`/products/${product._id}`}>
           {product.image ? (
             <img
-              src={`${API}${product.image}`}
+              src={getImage(product.image)}
               alt={product.name}
               className="product-img"
             />
