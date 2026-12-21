@@ -1,22 +1,19 @@
 const Product = require("../models/productModel");
 
-// GET all products (newest first). ?limit=8 kudutha latest 8 mattum
+// GET all products (newest first). ?limit=8 gives the latest 8
 const getProducts = async (req, res) => {
   try {
     const { category, limit } = req.query;
     const filter = {};
-
     if (category) filter.category = category;
 
     const products = await Product.find(filter)
       .sort({ createdAt: -1 })
-      .limit(Number(limit) || 0); // 0 = limit illa
+      .limit(Number(limit) || 0);
 
     res.json(products);
   } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
+    res.status(500).json({ message: error.message });
   }
 };
 
@@ -24,18 +21,12 @@ const getProducts = async (req, res) => {
 const getProductById = async (req, res) => {
   try {
     const product = await Product.findById(req.params.id);
-
     if (!product) {
-      return res.status(404).json({
-        message: "Product not found",
-      });
+      return res.status(404).json({ message: "Product not found" });
     }
-
     res.json(product);
   } catch (error) {
-    res.status(500).json({
-      message: error.message,
-    });
+    res.status(500).json({ message: error.message });
   }
 };
 
@@ -45,12 +36,12 @@ const createProduct = async (req, res) => {
     const {
       name, description, price, category, stock,
       oldPrice, rating, isFeatured, isNewArrival,
-    } = req.body;
+    } = req.body || {};
 
     // uploaded file OR image link
     const image = req.file
       ? `/uploads/${req.file.filename}`
-      : req.body.image;
+      : req.body?.image;
 
     if (!image) {
       return res.status(400).json({ message: "Image is required" });
@@ -73,6 +64,35 @@ const createProduct = async (req, res) => {
   } catch (error) {
     console.log("CREATE PRODUCT ERROR:", error);
     res.status(400).json({ message: error.message });
+  }
+};
+
+// UPDATE product
+const updateProduct = async (req, res) => {
+  try {
+    const updated = await Product.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+      runValidators: true,
+    });
+    if (!updated) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+    res.json(updated);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+};
+
+// DELETE product
+const deleteProduct = async (req, res) => {
+  try {
+    const product = await Product.findByIdAndDelete(req.params.id);
+    if (!product) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+    res.json({ message: "Product deleted" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 };
 
