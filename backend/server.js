@@ -7,6 +7,7 @@ if (!process.env.VERCEL) {
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const path = require("path");
 
 const authRoute = require("./routes/authRoute");
 const productRoute = require("./routes/productRoute");
@@ -20,7 +21,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-app.use("/uploads", express.static("uploads"));
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // Connect to MongoDB (reuses the connection on Vercel)
 async function connectDB() {
